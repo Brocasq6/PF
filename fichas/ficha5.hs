@@ -39,7 +39,7 @@ deleteBy f a (h:t)
 
 sortOn :: Ord b => (a -> b) -> [a] -> [a]
 sortOn _ [] = []
-sortOn f (f:t)
+sortOn f (h:t)
     | f h       = undefined
     | otherwise = undefined
 
