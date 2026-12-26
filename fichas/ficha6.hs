@@ -194,9 +194,14 @@ trabEst (Node (numero,nome,regime,_) e d)
     | regime == TE = (numero,nome) : (trabEst e ++ trabEst d)
     | otherwise = trabEst e ++ trabEst d
 
-
 -- nota :: Numero -> Turma -> Maybe Classificacao (calcula a classifica¸c˜aode um aluno)
 
+nota :: Numero -> Turma -> Maybe Classificacao
+nota _ Empty = Nothing
+nota x (Node (numero,_,_,classificacao) e d)
+    | x < numero = nota x e
+    | x > numero = nota x d
+    | otherwise = Just classificacao
 -- percFaltas :: Turma -> Float (calcula a percentagem de alunos que faltaram à avaliação)
 
 -- mediaAprov :: Turma -> Float (calcula a media das notas dos alunos que passaram)
