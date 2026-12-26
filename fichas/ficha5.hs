@@ -39,7 +39,30 @@ deleteBy f a (h:t)
 
 sortOn :: Ord b => (a -> b) -> [a] -> [a]
 sortOn _ [] = []
-sortOn f (h:t)
-    | f h       = undefined
-    | otherwise = undefined
+sortOn f (h:t) = insertOn f h (sortOn f t)
+
+insertOn :: Ord b => (a -> b) -> a -> [a] -> [a]
+insertOn _ x [] = [x]
+insertOn f x (h:t)
+    | f x <= f h = x : h : t
+    | otherwise  = h : insertOn f x t
+
+type Monomio = (Int,Int)
+type Polinomio = [Monomio]
+
+selgrau :: Int -> Polinomio -> Polinomio
+selgrau _ [] = []
+selgrau x ((m,g):t)
+    | x == g = (m,g) : selgrau x t
+    | otherwise = selgrau x t
+
+conta :: Int -> Polinomio -> Int
+conta x l = aux x l 0
+    where aux x [] acc = acc 
+          aux x ((m,g):t) acc
+            | x == g = aux x t (acc + 1)
+            | otherwise = aux x t acc
+
+grau :: Polinomio -> Int
+grau = foldr (max . snd) 0
 
