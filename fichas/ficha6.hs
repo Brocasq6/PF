@@ -29,6 +29,11 @@ arv3 = Node 4
 arv4 :: BTree Int
 arv4 = Node 1 Empty (Node 2 Empty (Node 3 Empty (Node 4 Empty Empty)))
 
+
+-- ============================================================
+--                         EXERCICIO 1
+-- ============================================================
+
 altura :: BTree a -> Int
 altura Empty = 0
 altura (Node r e d) = 1 + max (altura e) (altura d)
@@ -73,6 +78,11 @@ unzipBT1 (Node (r1,r2,r3) e d) =
         (d1,d2,d3) = unzipBT d
     in (Node r1 e1 d1, Node r2 e2 d2, Node r3 e3 d3)
 
+
+-- ============================================================
+--                         EXERCICIO 2
+-- ============================================================
+
 minimo :: Ord a => BTree a -> a
 minimo (Node r Empty Empty) = r
 minimo (Node r e d)
@@ -86,8 +96,117 @@ semMinimo (Node r e d) = Node r (semMinimo e) d
 
 minSmin :: Ord a => BTree a -> BTree a
 minSmin Empty = Empty
-minSmin (Node r _ d) = d
+minSmin (Node r Empty d) = d -- caso em que a direita é vazia
 minSmin (Node r e d) = Node r (minSmin e) d
+
+remove :: Ord a => a -> BTree a -> BTree a 
+remove _ Empty = Empty
+-- caso de remoção do nodo em si
+remove x (Node r e d)
+    | x < r = Node r (remove x e) d
+    | otherwise = Node r e (remove x d)
+
+-- ============================================================
+--                         EXERCICIO 3
+-- ============================================================
+
+type Aluno = (Numero,Nome,Regime,Classificacao)
+type Numero = Int
+type Nome = String
+
+data Regime = ORD | TE | MEL deriving (Show, Eq)
+
+data Classificacao = Aprov Int
+                    | Rep
+                    | Faltou
+    deriving Show
+
+type Turma = BTree Aluno -- arvore binaria de procura (ordenada por numero)
+
+-- Exemplos para testar no ghci
+
+-- classificacoes
+class1, class2, class3 :: Classificacao
+class1 = Aprov 15
+class2 = Rep
+class3 = Faltou
+
+-- alunos
+al1, al2, al3, al4, al5, al6, al7 :: Aluno
+al1 = (1000, "Ana",    ORD, Aprov 15)
+al2 = (2000, "Bruno",  TE,  Rep)
+al3 = (3000, "Carla",  ORD, Faltou)
+al4 = (4000, "Daniel", MEL, Aprov 18)
+al5 = (5000, "Eva",    TE,  Aprov 12)
+al6 = (6000, "Filipe", ORD, Rep)
+al7 = (7000, "Gloria", TE,  Faltou)
+
+-- turma vazia
+turma0 :: Turma
+turma0 = Empty
+
+-- turma com um so aluno
+turma1 :: Turma
+turma1 = Node al1 Empty Empty
+
+-- turma completa (equilibrada)
+--              4000
+--           /        \
+--       2000          6000
+--      /    \        /    \
+--   1000    3000  5000    7000
+turma2 :: Turma
+turma2 = Node al4
+           (Node al2 (Node al1 Empty Empty) (Node al3 Empty Empty))
+           (Node al6 (Node al5 Empty Empty) (Node al7 Empty Empty))
+
+-- turma desequilibrada (so para a direita)
+turma3 :: Turma
+turma3 = Node al1 Empty (Node al3 Empty (Node al5 Empty Empty))
+
+-- turma sem nenhum aprovado (um reprovado e um faltou)
+turma4 :: Turma
+turma4 = Node al3 (Node al2 Empty Empty) Empty
+
+
+
+-- inscNum :: Numero -> Turma -> Bool (verifica se um aluno com um dado numero ta inscrito)
+inscNum :: Numero -> Turma -> Bool
+inscNum x Empty = False
+inscNum x (Node (nu,na,r,c) e d)
+    | x < nu = inscNum x e
+    | x > nu = inscNum x d
+    | otherwise = True
+
+-- inscNome :: Nome -> Turma -> Bool (verifica se um aluno com um dado nome ta inscrito)
+
+inscNome :: Nome -> Turma -> Bool
+inscNome _ Empty = False
+inscNome s (Node (numero,nome,regime,classificacao) e d)
+    | s == nome = True
+    | otherwise = inscNome s e || inscNome s d
+
+-- trabEst :: Turma -> [(Numero,Nome)] (lista o n´umero e nome dos alunos trabalhadores-estudantes (ordenados por n´umero))
+
+trabEst :: Turma -> [(Numero,Nome)]
+trabEst Empty = []
+trabEst (Node (numero,nome,regime,_) e d)
+    | regime == TE = (numero,nome) : (trabEst e ++ trabEst d)
+    | otherwise = trabEst e ++ trabEst d
+
+
+-- nota :: Numero -> Turma -> Maybe Classificacao (calcula a classifica¸c˜aode um aluno)
+
+-- percFaltas :: Turma -> Float (calcula a percentagem de alunos que faltaram à avaliação)
+
+-- mediaAprov :: Turma -> Float (calcula a media das notas dos alunos que passaram)
+
+-- aprovAv :: Turma -> Float (calcula o racio de alunos aprovados por avaliados)
+
+
+
+
+
 -- function name
 -- function empty case = ...
 -- function normal tree case = Node r (apply left) (apply right)
