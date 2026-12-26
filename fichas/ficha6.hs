@@ -204,6 +204,11 @@ nota x (Node (numero,_,_,classificacao) e d)
     | otherwise = Just classificacao
 -- percFaltas :: Turma -> Float (calcula a percentagem de alunos que faltaram à avaliação)
 
+percFaltas :: Turma -> Float 
+percFaltas Empty = 0 
+percFaltas (Node (_,_,_,classificacao) e d) = aux _ 0
+    where
+        
 -- mediaAprov :: Turma -> Float (calcula a media das notas dos alunos que passaram)
 
 -- aprovAv :: Turma -> Float (calcula o racio de alunos aprovados por avaliados)
