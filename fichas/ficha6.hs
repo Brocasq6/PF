@@ -202,6 +202,7 @@ nota x (Node (numero,_,_,classificacao) e d)
     | x < numero = nota x e
     | x > numero = nota x d
     | otherwise = Just classificacao
+    
 -- percFaltas :: Turma -> Float (calcula a percentagem de alunos que faltaram à avaliação)
 
 percFaltas :: Turma -> Float 

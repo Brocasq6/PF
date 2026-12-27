@@ -7,7 +7,7 @@ Por exemplo, enumFromTo 1 5 corresponde `a lista [1,2,3,4,5])
 -}
 
 enomFromTo :: Int -> Int -> [Int]
-enomFromTo = undefined
+enomFromTo x y = x : enumFromTo (x+1) y
 
 {-
 2 Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) enumFromThenTo :: Int -> Int
@@ -17,7 +17,7 @@ Por exemplo, enumFromThenTo 1 3 10 corresponde `a lista [1,3,5,7,9].)
 -}
 
 enumFromThenTo2 :: Int -> Int -> Int -> [Int]
-enumFromThenTo2 = undefined
+enumFromThenTo2 x y z = x : enumFromThenTo2 (x+y) y z
 
 {-
 3. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) (++) :: [a] -> [a] -> [a]
@@ -26,7 +26,9 @@ Por exemplo, (++) [1,2,3] [10,20,30] corresponde `a lista [1,2,3,10,20,30].
 -}
 
 (+++) :: [a] -> [a] -> [a]
-(+++) = undefined
+(+++) ys []     = ys
+(+++) [] ys     = ys
+(+++) (x:xs) ys = x : ( (+++) xs ys )
 
 {-
 4. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) (!!) :: [a] -> Int -> a que
@@ -37,7 +39,7 @@ corresponde a nenhuma posi¸c˜ao v´alida da lista).
 -}
 
 (!!!) :: [a] -> Int -> a 
-(!!!) = undefined
+(!!!) = undefined 
 
 {-
 5. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) reverse :: [a] -> [a] que
