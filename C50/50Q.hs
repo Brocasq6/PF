@@ -1,4 +1,5 @@
 module C50_Q where
+import Data.ByteString (tails)
 
 {-
 1  Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) enumFromTo :: Int -> Int ->
@@ -38,8 +39,10 @@ Ignore os casos em que a fun¸c˜ao n˜ao se encontra definida (i.e., em que a p
 corresponde a nenhuma posi¸c˜ao v´alida da lista).
 -}
 
-(!!!) :: [a] -> Int -> a 
-(!!!) = undefined 
+(!!!) :: [a] -> Int -> a
+(!!!) (h:t) n
+    | n == 0 = h
+    | otherwise = (!!!) t (n-1)
 
 {-
 5. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) reverse :: [a] -> [a] que
@@ -47,8 +50,9 @@ dada uma lista calcula uma lista com os elementos dessa lista pela ordem inversa
 Por exemplo, reverse [10,20,30] corresponde a [30,20,10].
 -}
 
-reverseBini :: [a] -> [a]
-reverseBini = undefined
+reverseBino :: [a] -> [a]
+reverseBino [] = []
+reverseBino (h:t) = reverseBino t ++ [h]
 
 {-
 6. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) take :: Int -> [a] -> [a] que
@@ -59,8 +63,11 @@ Nesse caso a lista calculada ´e igual `a lista fornecida.
 Por exemplo, take 2 [10,20,30] corresponde a [10,20].
 -}
 
-takeBini :: Int -> [a] -> [a]
-takeBini = undefined
+takeBino :: Int -> [a] -> [a]
+takeBino _ [] = []
+takeBino n (h:t)
+    | n == 0 = t
+    | otherwise = h : takeBino (n-1) t
 
 {-
 7. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) drop :: Int -> [a] -> [a] que
@@ -70,17 +77,21 @@ Se a lista fornecida tiver n elementos ou menos, a lista resultante ser´a vazia
 Por exemplo, drop 2 [10,20,30] corresponde a [30].
 -}
 
-dropBini :: Int -> [a] -> [a]
-dropBini = undefined
-
+dropBino :: Int -> [a] -> [a]
+dropBino _ [] = []
+dropBino n (h:t)
+    | n == 1 = t
+    | otherwise = dropBino (n-1) t
 {-
 8. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) zip :: [a] -> [b] -> [(a,b)]
 const´oi uma lista de pares a partir de duas listas.
 Por exemplo, zip [1,2,3] [10,20,30,40] corresponde a [(1,10),(2,20),(3,30)].
 -}
 
-zipBini :: [a] -> [b] -> [(a,b)]
-zipBini = undefined
+zipBino :: [a] -> [b] -> [(a,b)]
+zipBino [] _ = []
+zipBino _ [] = []
+zipBino (a:c) (b:d) = (a,b) : zipBino c d
 
 {-
 9. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) replicate :: Int -> a ->
@@ -89,8 +100,9 @@ a x.
 Por exemplo, replicate 3 10 corresponde a [10,10,10].
 -}
 
-replicateBini :: Int -> a -> [a]
-replicateBini = undefined
+replicateBino :: Int -> a -> [a]
+replicateBino 0 _ = []
+replicateBino x n = n : replicateBino (x-1) n 
 
 {-
 10. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) intersperse :: a -> [a] ->
@@ -99,8 +111,10 @@ intercalado entre os elementos da lista fornecida.
 Por exemplo, intersperce 1 [10,20,30] corresponde a [10,1,20,1,30].
 -}
 
-intersperceBini :: a -> [a] -> [a]
-intersperceBini = undefined
+intersperceBino :: a -> [a] -> [a]
+intersperceBino x []     = []
+intersperceBino x [h]    = [h]
+intersperceBino x (h:t)  = h : x : intersperceBino x t 
 
 {-
 11. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) group :: Eq a => [a] -> [[a]] que
@@ -108,14 +122,13 @@ agrupa elementos iguais e consecutivos de uma lista.
 Por exemplo, group [1,2,2,3,4,4,4,5,4] corresponde a [[1],[2,2],[3],[4,4,4],[5],[4]].
 -}
 
-groupBiniOriginal :: Eq a => [a] -> [[a]]
-groupBiniOriginal = undefined
+groupBinoOriginal :: Eq a => [a] -> [[a]]
+groupBinoOriginal [] =  []
+groupBinoOriginal [x] = [[x]]
+groupBinoOriginal (x:y:z) = undefined 
 
-groupBini2 :: Eq a => [a] -> [[a]]
-groupBini2 = undefined
-
-insereBini :: Eq a => a -> [[a]] -> [[a]]
-insereBini = undefined
+insereBino :: Eq a => a -> [[a]] -> [[a]]
+insereBino = undefined
 
 {-
 12. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) concat :: [[a]] -> [a] que
@@ -123,10 +136,10 @@ concatena as listas de uma lista.
 Por exemplo, concat [[1],[2,2],[3],[4,4,4],[5],[4]] corresponde a [1,2,2,3,4,4,4,5,4].
 -}
 
-concatBini :: [[a]] -> [a]
-concatBini = undefined
-
-
+concatBino :: [[a]] -> [a]
+concatBino [] = []
+concatBino ([]:z) = concatBino z
+concatBino ((h:t):z) = h : concatBino (t:z)
 {-
 13. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) inits :: [a] -> [[a]] que
 calcula a lista dos prefixos de uma lista.
@@ -136,8 +149,11 @@ Por exemplo, inits [11,21,13] corresponde a [[],[11],[11,21],[11,21,13]].
 -- nesta funcao e necessario recorrer á funcao init 
 -- init [1,2,3,4] retorna [1,2,3]  
 
-initsBini :: [a] -> [[a]]
-initsBini = undefined
+{-
+initsBino :: [a] -> [[a]]
+initsBino [] = []
+initsBino (h:t) = [] ++ [h] ++ init (h:t) 
+-}
 
 
 {-
@@ -146,18 +162,21 @@ calcula a lista dos sufixos de uma lista.
 Por exemplo, tails [1,2,3] corresponde a [[1,2,3],[2,3],[3],[]].
 -}
 
-tailsBini :: [a] -> [[a]]
-tailsBini = undefined
-
+tailsBino :: [a] -> [[a]]
+tailsBino [] = [[]]
+tailsBino [a] = [[a]]
+tailsBino l = l : tailsBino(takeBino 0 l)
 
 {-
 15. Defina a fun¸c˜ao heads :: [[a]] -> [a] que recebe uma lista de listas e produz a lista com
 o primeiro elemento de cada lista.
-Por exemplo, heads [[2,3,4],[1,7],[],[8,5,3]] corresponde a [2,1,8].
+Por exemplo, headsBino [[2,3,4],[1,7],[],[8,5,3]] corresponde a [2,1,8].
 -}
 
-headsBini :: [[a]] -> [a]
-headsBini = undefined
+headsBino :: [[a]] -> [a]
+headsBino [] = []
+headsBino ([]:z) = headsBino z
+headsBino ((h:t):z) = h : headsBino z 
    
 
 {-
@@ -166,11 +185,11 @@ elementos (de todas as listas)
 Por exemplo, total [[2,3,4],[1,7],[],[8,5,3]] corresponde a 8.
 -}
 
-lengthBini :: [a] -> Int
-lengthBini = undefined
+lengthBino :: [a] -> Int
+lengthBino = undefined
 
-totalBini :: [[a]] -> Int
-totalBini = undefined
+totalBino :: [[a]] -> Int
+totalBino = undefined
 
 {-
 17. Defina a fun¸c˜ao fun :: [(a,b,c)] -> [(a,c)] que recebe uma lista de triplos e produz a
@@ -185,8 +204,8 @@ Por exemplo, fun [("rui",3,2), ("maria",5,2), ("ana",43,7)] corresponde a
 Por exemplo, cola [("rui",3,2), ("maria",5,2), ("ana",43,7)] corresponde a "ruimariaana
 -}
 
-colaBini :: [(String,b,c)] -> String
-colaBini = undefined
+colaBino :: [(String,b,c)] -> String
+colaBino = undefined
 
 {-
 19. Defina a fun¸c˜ao idade :: Int -> Int -> [(String,Int)] -> [String] que recebe o ano,
@@ -196,8 +215,8 @@ Por exemplo, idade 2021 26 [("rui",1995), ("maria",2009), ("ana",1947)] correspo
 a ["rui","ana"].
 -}
 
-idadeBini :: Int -> Int -> [(String,Int)] -> [String]
-idadeBini = undefined
+idadeBino :: Int -> Int -> [(String,Int)] -> [String]
+idadeBino = undefined
 
 {-
 20. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao, 
@@ -259,8 +278,8 @@ isSubsequenceOf = undefined
 Por exemplo, elemIndices 3 [1,2,3,4,3,2,3,4,5] corresponde a [2,4,6].
 -}
 
-elemIndicesBini :: Eq a => a -> [a] -> [Int]
-elemIndicesBini = undefined
+elemIndicesBino :: Eq a => a -> [a] -> [Int]
+elemIndicesBino = undefined
 
 
 
@@ -270,8 +289,8 @@ calcula uma lista com os mesmos elementos da recebida, sem repeti¸c˜oes.
 Por exemplo, nub [1,2,1,2,3,1,2] corresponde a [1,2,3].
 -}
 
-nubBini :: Eq a => [a] -> [a]
-nubBini = undefined
+nubBino :: Eq a => [a] -> [a]
+nubBino = undefined
 
 
 {-
@@ -281,8 +300,8 @@ de uma lista.
 Por exemplo, delete 2 [1,2,1,2,3,1,2] corresponde a [1,1,2,3,1,2]. Se n˜ao existir nenhuma ocorrˆencia a fun¸c˜ao dever´a retornar a lista recebida.
 -}
 
-deleteBini :: Eq a => a -> [a] -> [a]
-deleteBini = undefined
+deleteBino :: Eq a => a -> [a] -> [a]
+deleteBino = undefined
 
 
 {-
@@ -302,8 +321,8 @@ que n˜ao ocorrem na primeira.
 Por exemplo, union [1,1,2,3,4] [1,5] corresponde a [1,1,2,3,4,5].
 -}
 
-unionBini :: Eq a => [a] -> [a] -> [a]
-unionBini = undefined
+unionBino :: Eq a => [a] -> [a] -> [a]
+unionBino = undefined
 
 
 {-
@@ -313,8 +332,8 @@ pertencem `a segunda.
 Por exemplo, intersect [1,1,2,3,4] [1,3,5] corresponde a [1,1,3].
 -}
 
-intersectBini :: Eq a => [a] -> [a] -> [a]
-intersectBini = undefined
+intersectBino :: Eq a => [a] -> [a] -> [a]
+intersectBino = undefined
 
 
 
@@ -325,8 +344,8 @@ ordenadamente esse elemento na lista.
 Por exemplo, insert 25 [1,20,30,40] corresponde a [1,20,25,30,40].
 -}
 
-insertBini :: Ord a => a -> [a] -> [a]
-insertBini = undefined
+insertBino :: Ord a => a -> [a] -> [a]
+insertBino = undefined
 
 
 {-
@@ -335,8 +354,8 @@ junta todas as strings da lista numa s´o, separando-as por um espa¸co.
 Por exemplo, unwords ["Programacao", "Funcional"] corresponde a "Programacao Funcional".
 -}
 
-unwordsBini :: [String] -> String
-unwordsBini [] = undefined
+unwordsBino :: [String] -> String
+unwordsBino [] = undefined
 
 {-
 33. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) unlines :: [String] -> String que
@@ -344,8 +363,8 @@ junta todas as strings da lista numa s´o, separando-as pelo caracter ’\n’.
 Por exemplo, unlines ["Prog", "Func"] corresponde a "Prog\nFunc\n".
 -}
 
-unlinesBini :: [String] -> String
-unlinesBini = undefined
+unlinesBino :: [String] -> String
+unlinesBino = undefined
 
 {-
 34. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao pMaior :: Ord a => [a] -> Int que dada
@@ -364,8 +383,8 @@ argumento) atendendo a uma condi¸c˜ao dada pelo primeiro argumento.
 Por exemplo, lookup ’a’ [(’a’,1),(’b’,4),(’c’,5)] corresponde `a lista Just 1.
 -}
 
-lookupBini :: Eq a => a -> [(a,b)] -> Maybe b
-lookupBini = undefined
+lookupBino :: Eq a => a -> [(a,b)] -> Maybe b
+lookupBino = undefined
 
 {-
 36. Defina a fun¸c˜ao preCrescente :: Ord a => [a] -> [a] calcula o maior prefixo crescente
@@ -385,8 +404,8 @@ resultante de inserir ordenadamente esse elemento na lista.
 iSort 
 -}
 
-iSortBini :: Ord a => [a] -> [a]
-iSortBini = undefined
+iSortBino :: Ord a => [a] -> [a]
+iSortBino = undefined
 
 {-
 38. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao menor :: String -> String -> Bool que
@@ -409,8 +428,8 @@ Por exemplo, elemMSet ’a’ [(’b’,2), (’a’,4), (’c’,1)] correspond
 que elemMSet ’d’ [(’b’,2), (’a’,4), (’c’,1)] corresponde a False.
 -}
 
-elemMSetBini :: Eq a => a -> [(a,Int)] -> Bool
-elemMSetBini = undefined
+elemMSetBino :: Eq a => a -> [(a,Int)] -> Bool
+elemMSetBino = undefined
 
 {-
 40. Considere que se usa o tipo [(a,Int)] para representar multi-conjuntos de elementos de a.
@@ -418,11 +437,11 @@ Considere ainda que nestas listas n˜ao h´a pares cuja primeira componente coin
 segunda componente seja menor ou igual a zero.
 Defina a fun¸c˜ao converteMSet :: [(a,Int)] -> [a] que converte um multi-conjuto na
 lista dos seus elementos
-Por exemplo, converteMSetBini [(’b’,2), (’a’,4), (’c’,1)] corresponde a "bbaaaac".
+Por exemplo, converteMSetBino [(’b’,2), (’a’,4), (’c’,1)] corresponde a "bbaaaac".
 -}
 
-converteMSetBini :: [(a,Int)] -> [a]    
-converteMSetBini = undefined
+converteMSetBino :: [(a,Int)] -> [a]    
+converteMSetBino = undefined
 
 {-
 41. Considere que se usa o tipo [(a,Int)] para representar multi-conjuntos de elementos de a.
@@ -434,8 +453,8 @@ Por exemplo, insereMSet ’c’ [(’b’,2), (’a’,4), (’c’,1)] correspo
 (’a’,4), (’c’,2)].
 -}
 
-insereMSetBini :: Eq a => a -> [(a,Int)] -> [(a,Int)]
-insereMSetBini = undefined
+insereMSetBino :: Eq a => a -> [(a,Int)] -> [(a,Int)]
+insereMSetBino = undefined
 
 {-
 42. Considere que se usa o tipo [(a,Int)] para representar multi-conjuntos de elementos de a.
