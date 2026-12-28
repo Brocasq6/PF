@@ -1,5 +1,8 @@
 module C50_Q where
 import Data.ByteString (tails)
+import GHC.Exts.Heap (GenClosure(fun))
+import Language.Haskell.TH.Syntax (nothingName)
+import Distribution.Compat.Lens (_1)
 
 {-
 1  Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) enumFromTo :: Int -> Int ->
@@ -186,10 +189,12 @@ Por exemplo, total [[2,3,4],[1,7],[],[8,5,3]] corresponde a 8.
 -}
 
 lengthBino :: [a] -> Int
-lengthBino = undefined
+lengthBino [] = 0
+lengthBino (h:t) = 1 + lengthBino t 
 
 totalBino :: [[a]] -> Int
-totalBino = undefined
+totalBino [] = 0
+totalBino (h:t) = lengthBino h + totalBino t
 
 {-
 17. Defina a fun¸c˜ao fun :: [(a,b,c)] -> [(a,c)] que recebe uma lista de triplos e produz a
@@ -198,6 +203,10 @@ Por exemplo, fun [("rui",3,2), ("maria",5,2), ("ana",43,7)] corresponde a
 [("rui",2), ("maria",2), ("ana",7)].
 -}
 
+funBino :: [(a,b,c)] -> [(a,c)]
+funBino [] = []
+funBino [(a,b,c)] = [(a,c)]
+funBino ((a,b,c):t) = (a,c) : funBino t
 
 {-
 18. Defina a fun¸c˜ao cola :: [(String,b,c)] -> String que recebe uma lista de triplos e concatena as strings que est˜ao na primeira componente dos triplos.
@@ -205,7 +214,9 @@ Por exemplo, cola [("rui",3,2), ("maria",5,2), ("ana",43,7)] corresponde a "ruim
 -}
 
 colaBino :: [(String,b,c)] -> String
-colaBino = undefined
+colaBino [] = ""
+colaBino [(s,b,c)] = s
+colaBino ((s,b,c):t) = s ++ colaBino t
 
 {-
 19. Defina a fun¸c˜ao idade :: Int -> Int -> [(String,Int)] -> [String] que recebe o ano,
@@ -216,7 +227,10 @@ a ["rui","ana"].
 -}
 
 idadeBino :: Int -> Int -> [(String,Int)] -> [String]
-idadeBino = undefined
+idadeBino _ _ [] = []
+idadeBino a i ((nome,ano):t)
+    | a - ano < i = idadeBino a i t
+    | otherwise = nome : idadeBino a i t 
 
 {-
 20. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao, 
@@ -225,7 +239,9 @@ que dado um valor n e um valor m constr´oi a lista [n0, . . . , nm−1].
 -}
 
 powerEnumFrom :: Int -> Int -> [Int]
-powerEnumFrom = undefined
+powerEnumFrom n 0 = [0]
+-- powerEnumFrom n m = (n*m) : powerEnumFrom n (m-1)
+powerEnumFrom n m = powerEnumFrom n (m-1) ++ [n*m]
 
 {-
 21. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao,
@@ -236,8 +252,15 @@ determinar se um n´umero n ´e primo, descubra se existe algum n´umero inteiro
 n˜ao ´e primo.
 -}
 
+fatorial :: Int -> Int
+fatorial 0 = 1
+fatorial n = n * fatorial (n-1)
+
 isPrime :: Int -> Bool
-isPrime = undefined
+isPrime n
+  | n <= 1    = False
+  | otherwise = fatorial (n - 1) `mod` n == n - 1
+
 
 primeCheckSofia :: Int -> Int -> Bool
 primeCheckSofia = undefined
@@ -248,8 +271,13 @@ Por exemplo, isPrefixOf [10,20] [10,20,30] corresponde a True enquanto que isPre
 [10,30] [10,20,30] corresponde a False.
 -}
 
-isPrefixOf :: Eq a => [a] -> [a] -> Bool
-isPrefixOf = undefined
+isPrefixOfBino :: Eq a => [a] -> [a] -> Bool
+isPrefixOfBino [] [] = True
+isPrefixOfBino _ [] = False
+isPrefixOfBino [] _ = True
+isPrefixOfBino (a:b) (c:d)
+    | a == c && isPrefixOfBino b d = True
+    | otherwise = False
 
 {-
 23. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) isSuffixOf :: Eq a => [a] -> [a] -> Bool que testa se uma lista ´e sufixo de outra.
@@ -257,9 +285,10 @@ Por exemplo, isSuffixOf [20,30] [10,20,30] corresponde a True enquanto que isSuf
 [10,30] [10,20,30] corresponde a False.
 -}
 
-isSuffixOf :: Eq a => [a] -> [a] -> Bool
-isSuffixOf = undefined
-
+isSuffixOfBino :: Eq a => [a] -> [a] -> Bool
+isSuffixOfBino [] _ = True
+isSuffixOfBino _ [] = False
+isSuffixOfBino s (h:t) = s == (h:t) || isSuffixOfBino s t
 
 {-
 24. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) isSubsequenceOf :: Eq a => [a] -> [a] -> Bool que testa se os elementos de uma lista ocorrem noutra pela mesma
@@ -269,9 +298,11 @@ isSubsequenceOf [40,20] [10,20,30,40] corresponde a False.
 -}
 
 isSubsequenceOf :: Eq a => [a] -> [a] -> Bool
-isSubsequenceOf = undefined
-
-
+isSubsequenceOf [] _ = True
+isSubsequenceOf _ [] = False
+isSubsequenceOf s l
+    | s == l || isSuffixOfBino s l || isPrefixOfBino s l = True
+    | otherwise = False
 {-
 25. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) elemIndices :: Eq a => a ->
 [a] -> [Int] que calcula a lista de posi¸c˜oes em que um dado elemento ocorre numa lista.
@@ -279,9 +310,10 @@ Por exemplo, elemIndices 3 [1,2,3,4,3,2,3,4,5] corresponde a [2,4,6].
 -}
 
 elemIndicesBino :: Eq a => a -> [a] -> [Int]
-elemIndicesBino = undefined
-
-
+elemIndicesBino _ [] = []
+elemIndicesBino x (h:t)
+    | x == h = 0 : map (+1) (elemIndicesBino x t)
+    | otherwise = map (+1) (elemIndicesBino x t)
 
 {-
 26. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) nub :: Eq a => [a] -> [a] que
@@ -290,8 +322,10 @@ Por exemplo, nub [1,2,1,2,3,1,2] corresponde a [1,2,3].
 -}
 
 nubBino :: Eq a => [a] -> [a]
-nubBino = undefined
-
+nubBino [] = [] 
+nubBino (h:t)
+    | h `elem` t = nubBino t
+    | otherwise = h : nubBino t
 
 {-
 27. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) delete :: Eq a => a -> [a]
@@ -301,8 +335,10 @@ Por exemplo, delete 2 [1,2,1,2,3,1,2] corresponde a [1,1,2,3,1,2]. Se n˜ao exis
 -}
 
 deleteBino :: Eq a => a -> [a] -> [a]
-deleteBino = undefined
-
+deleteBino _ [] = []
+deleteBino n (h:t)
+    | n == h = t
+    | otherwise = h : deleteBino n t
 
 {-
 28. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) (\\):: Eq a => [a] -> [a]
@@ -312,7 +348,11 @@ Por exemplo, (\\)[1,2,3,4,5,1] [1,5] corresponde a [2,3,4,1].
 -}
 
 (\\\) :: Eq a => [a] -> [a] -> [a]
-(\\\) = undefined
+(\\\) [] _ = []
+(\\\) l [] = l
+(\\\) (h:t) (y:z)
+    | h == y = (\\\) t z
+    | otherwise = h : (\\\) t (y:z)
 
 {-
 29. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) union :: Eq a => [a] -> [a]
@@ -322,9 +362,11 @@ Por exemplo, union [1,1,2,3,4] [1,5] corresponde a [1,1,2,3,4,5].
 -}
 
 unionBino :: Eq a => [a] -> [a] -> [a]
-unionBino = undefined
-
-
+unionBino [] _ = []
+unionBino l [] = l
+unionBino (h:t) (x:z)
+    | h == x = h : unionBino t (x:z)
+    | otherwise = 
 {-
 30. Apresente uma defini¸c˜ao recursiva da fun¸c˜ao (pr´e-definida) intersect :: Eq a => [a] ->
 [a] -> [a] que retorna a lista resultante de remover da primeira lista os elementos que n˜ao
