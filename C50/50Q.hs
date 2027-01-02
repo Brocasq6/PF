@@ -527,7 +527,10 @@ Por exemplo, insereMSetBino ’c’ [(’b’,2), (’a’,4), (’c’,1)] corr
 -}
 
 insereMSetBino :: Eq a => a -> [(a,Int)] -> [(a,Int)]
-insereMSetBino = undefined
+insereMSetBino s1 [] = [(s1,1)]
+insereMSetBino s1 ((s2,n):t)
+    | s1 == s2      = (s2,n+1) : t 
+    | otherwise     = (s2,n) : insereMSetBino s1 t
 
 {-
 42. Considere que se usa o tipo [(a,Int)] para representar multi-conjuntos de elementos de a.
@@ -541,7 +544,11 @@ Por exemplo, removeMSet 'c' [('b',2), ('a',4), ('c',1)] corresponde a [(’b’,
 -}
 
 removeMSet :: Eq a => a -> [(a,Int)] -> [(a,Int)]
-removeMSet = undefined
+removeMSet _ [] = []
+removeMSet s1 [(s2,1)] = []
+removeMSet s1 ((s2,n):t)
+    | s1 == s2 = (s2,n-1):t
+    | otherwise = (s2,n) : removeMSet s1 t
 
 {-
 43. Considere que se usa o tipo [(a,Int)] para representar multi-conjuntos de elementos de a.
